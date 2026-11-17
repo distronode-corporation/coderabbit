@@ -1,0 +1,133 @@
+# yaml-language-server: $schema=https://coderabbit.ai/integrations/schema.v2.json
+# Central CodeRabbit config for distronode-corporation. Every repo without its
+# own .coderabbit.yaml inherits this file. CodeRabbit is the GitHub PR reviewer
+# (it replaced Seer on GitHub, 2026-11-17); cubic still reviews too. Agents
+# write the code and the PR bodies, so this config keeps CodeRabbit to review
+# comments only: no summaries in PR bodies, no bot commits, no decorations.
+language: en-US
+tone_instructions: >-
+  Be terse. Report real defects, security issues and regressions with the
+  failing input or state. No praise, no restating the diff, no em dashes.
+early_access: false
+
+reviews:
+  profile: chill
+  # Never approve or request changes: Sean's code-owner approval is the gate.
+  auto_approvals:
+    enabled: false
+  high_level_summary: false
+  high_level_summary_in_walkthrough: false
+  review_status: true
+  commit_status: true
+  # A review that stops on an error shows red instead of neutral, so a green
+  # CodeRabbit check is not mistaken for a finished review.
+  fail_commit_status: true
+  collapse_walkthrough: true
+  changed_files_summary: false
+  sequence_diagrams: false
+  estimate_code_review_effort: false
+  assess_linked_issues: false
+  related_issues: false
+  related_prs: false
+  suggested_labels: false
+  suggested_reviewers: false
+  poem: false
+  in_progress_fortune: false
+  abort_on_close: true
+
+  auto_review:
+    enabled: true
+    drafts: false
+    auto_incremental_review: true
+    ignore_title_keywords:
+      - "do not review"
+      - "[skip review]"
+
+  path_filters:
+    - "!**/package-lock.json"
+    - "!**/pnpm-lock.yaml"
+    - "!**/yarn.lock"
+    - "!**/Cargo.lock"
+    - "!**/Package.resolved"
+    - "!**/gradle/verification-metadata.xml"
+    - "!**/*.lock"
+    - "!**/dist/**"
+    - "!**/build/**"
+    - "!**/target/**"
+    - "!**/*.min.js"
+    - "!**/*.snap"
+    - "!**/__snapshots__/**"
+    - "!**/*.xcstrings"
+    - "!**/*.pbxproj"
+
+  path_instructions:
+    - path: "**/.github/workflows/**"
+      instructions: >-
+        Check pinned action SHAs, least-privilege permissions, untrusted input
+        in run steps (pull_request_target, issue titles, branch names) and
+        secrets reachable from fork PRs.
+    - path: "**/*.{ts,tsx,js,mjs,rs,swift,kt,cs,py}"
+      instructions: >-
+        Prioritise correctness: races, unhandled errors and rejections, null
+        and empty input, resource leaks, auth and input validation. Skip style
+        nits that a linter or formatter in the repo already enforces.
+    - path: "**/{README,CHANGELOG,SECURITY,CONTRIBUTING}.md"
+      instructions: >-
+        These repos are public: flag any infrastructure runbook, internal
+        hostname, IAM step, account id or secret-looking value.
+
+  finishing_touches:
+    unit_tests:
+      enabled: false
+    simplify:
+      enabled: false
+    autofix:
+      enabled: false
+    fix_ci:
+      enabled: false
+    resolve_merge_conflict:
+      enabled: false
+
+  pre_merge_checks:
+    title:
+      mode: "off"
+    description:
+      mode: "off"
+    issue_assessment:
+      mode: "off"
+    docstrings:
+      mode: "off"
+
+  tools:
+    gitleaks:
+      enabled: true
+    shellcheck:
+      enabled: true
+    actionlint:
+      enabled: true
+    zizmor:
+      enabled: true
+    semgrep:
+      enabled: true
+
+chat:
+  auto_reply: true
+  art: false
+  # These repositories are public: only organization members can drive the
+  # bot in comments, so an outside commenter cannot steer it or plant
+  # learnings. Automatic reviews of outside pull requests are unaffected.
+  allow_non_org_members: false
+
+knowledge_base:
+  web_search:
+    enabled: true
+  # Learnings stay in the repository they were made in, so one repository's
+  # learnings never shape (or surface in) another repository's review.
+  learnings:
+    scope: local
+  code_guidelines:
+    enabled: true
+    filePatterns:
+      - "**/CLAUDE.md"
+      - "**/AGENTS.md"
+      - "**/CONTRIBUTING.md"
