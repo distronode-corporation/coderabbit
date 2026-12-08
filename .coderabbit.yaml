@@ -93,8 +93,10 @@ reviews:
     - path: "**/*.{kt,kts}"
       instructions: >-
         Coroutines: structured scopes, cancellation, no blocking on Main.
-        Lifecycle leaks, Compose side effects outside LaunchedEffect, and
-        nothing sensitive in logs or the clipboard.
+        Lifecycle leaks, side effects run directly during composition instead
+        of through an effect API (LaunchedEffect, DisposableEffect with
+        onDispose cleanup, SideEffect), and nothing sensitive in logs or the
+        clipboard.
     - path: "**/*.rs"
       instructions: >-
         Every unsafe block states its invariant. No unwrap or expect on input
