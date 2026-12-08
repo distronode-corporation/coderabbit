@@ -39,6 +39,15 @@ reviews:
     enabled: true
     drafts: false
     auto_incremental_review: true
+    # Packet PRs into release branches get reviewed too: without this every
+    # PR into release/* was skipped (51 runs, 11-18 to 12-07), and when cubic's
+    # free pool is empty nothing else reviews them.
+    base_branches:
+      - "^release/.*$"
+    # Silent skip instead of a "Bot user detected" status comment on every
+    # bump. Dependabot PRs keep the Claude review rule.
+    ignore_usernames:
+      - "dependabot[bot]"
     ignore_title_keywords:
       - "do not review"
       - "[skip review]"
@@ -57,20 +66,44 @@ reviews:
     - "!**/*.min.js"
     - "!**/*.snap"
     - "!**/__snapshots__/**"
+    - "!**/__Snapshots__/**"
     - "!**/*.xcstrings"
     - "!**/*.pbxproj"
+    - "!**/generated/**"
+    - "!**/Generated/**"
 
   path_instructions:
     - path: "**/.github/workflows/**"
       instructions: >-
         Check pinned action SHAs, least-privilege permissions, untrusted input
         in run steps (pull_request_target, issue titles, branch names) and
-        secrets reachable from fork PRs.
+        secrets reachable from fork PRs. Every workflow behind a required check
+        must also trigger on merge_group.
     - path: "**/*.{ts,tsx,js,mjs,rs,swift,kt,cs,py}"
       instructions: >-
         Prioritise correctness: races, unhandled errors and rejections, null
         and empty input, resource leaks, auth and input validation. Skip style
         nits that a linter or formatter in the repo already enforces.
+    - path: "**/*.swift"
+      instructions: >-
+        Swift concurrency: main-actor isolation of UI state, Sendable crossings,
+        Task cancellation, retain cycles in escaping closures. Force unwraps and
+        try! outside tests. Secrets only in the Keychain. User-facing text goes
+        through the string catalog, French included.
+    - path: "**/*.{kt,kts}"
+      instructions: >-
+        Coroutines: structured scopes, cancellation, no blocking on Main.
+        Lifecycle leaks, Compose side effects outside LaunchedEffect, and
+        nothing sensitive in logs or the clipboard.
+    - path: "**/*.rs"
+      instructions: >-
+        Every unsafe block states its invariant. No unwrap or expect on input
+        from the network, disk or FFI. No blocking calls inside async code.
+        Panics must not cross an FFI boundary.
+    - path: "**/*.cs"
+      instructions: >-
+        No async void outside event handlers; dispose IDisposable; marshal UI
+        updates to the dispatcher.
     - path: "**/{README,CHANGELOG,SECURITY,CONTRIBUTING}.md"
       instructions: >-
         These repos are public: flag any infrastructure runbook, internal
@@ -94,8 +127,6 @@ reviews:
     description:
       mode: "off"
     issue_assessment:
-      mode: "off"
-    docstrings:
       mode: "off"
 
   tools:
