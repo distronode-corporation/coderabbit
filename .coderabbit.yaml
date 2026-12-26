@@ -55,9 +55,12 @@ reviews:
     Lower risk: tests, documentation, comments and translated strings.
 
   auto_review:
-    enabled: true
+    # Off: the review router (distronode-corporation/.github, .github/review-router/)
+    # asks one bot at a time, so no pull request uses two bots' limits. A comment
+    # `@coderabbitai review` works as before.
+    enabled: false
     drafts: false
-    auto_incremental_review: true
+    auto_incremental_review: false
     # Packet PRs into release branches get reviewed too: without this every
     # PR into release/* was skipped (51 runs, 11-18 to 12-07), and when cubic's
     # free pool is empty nothing else reviews them.
